@@ -1,0 +1,33 @@
+# Render Blueprint (backend only). MySQL is NOT offered as a managed Render database,
+# so point DB_URL at an external MySQL (Aiven, Railway, PlanetScale-compatible, AWS RDS, ...).
+services:
+  - type: web
+    name: ems-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: DB_URL              # e.g. jdbc:mysql://HOST:PORT/ems?useSSL=true&serverTimezone=UTC
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MINUTES
+        value: "60"
+      - key: CORS_ALLOWED_ORIGINS   # your Vercel URL(s), comma separated, no trailing slash
+        sync: false
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_DEMO_DATA
+        value: "false"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"

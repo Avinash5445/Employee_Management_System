@@ -1,0 +1,51 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: ems-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ems?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}   # use "none" if you apply schema.sql yourself
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.probes.enabled: true
+
+app:
+  timezone: ${APP_TIMEZONE:UTC}           # business time zone used for "today" (attendance, due dates, payroll)
+  registration-enabled: ${REGISTRATION_ENABLED:true}
+  jwt:
+    secret: ${JWT_SECRET}                  # REQUIRED, >= 32 bytes. No default on purpose.
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    issuer: ems-api
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  seed:
+    admin-email: ${ADMIN_EMAIL:admin@ems.local}
+    admin-password: ${ADMIN_PASSWORD:Admin@12345}
+    demo-data: ${SEED_DEMO_DATA:true}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    persist-authorization: true
+    operations-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
